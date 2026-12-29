@@ -29,17 +29,23 @@ cd slopguard
 pip install -e .
 ```
 
-### 基本使用
+### 傻瓜式快速上手
 ```bash
-# 扫描整个项目目录或指定依赖文件
-slopguard check .
-slopguard check requirements.txt
+# 零参数直接扫描当前项目目录
+slopguard
 
-# 输出 JSON 格式报告（便于接入 CI/CD）
+# 安全装包替身：装包前自动验真，发现幻觉/高危包立刻拦截
+slopguard pip install requests fastapi
+
+# 扫描指定文件或输出 JSON（便于接入 CI/CD）
+slopguard check requirements.txt
 slopguard check . --format json
 
-# 离线模式（仅基于内置热门包白名单校验，不发起网络请求）
-slopguard check . --offline
+# 一键生成 AI Agent PreToolUse Hook 配置（可选同时安装 Git pre-commit）
+slopguard init --git-hook
+
+# 直接测试 Agent Hook 事前拦截效果（拦截时会触发桌面通知并返回退出码 2）
+slopguard hook --command "pip install reqeusts"
 ```
 
 ## 项目架构
