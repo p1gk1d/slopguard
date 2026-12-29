@@ -29,17 +29,23 @@ cd slopguard
 pip install -e .
 ```
 
-### Run a check
+### Run a check (zero-friction usage)
 ```bash
-# Scan a project directory or a single dependency file
-slopguard check .
-slopguard check requirements.txt
+# Scan the current directory with zero arguments
+slopguard
 
-# Output structured JSON (useful for CI/CD)
+# Safe pip wrapper: verifies packages before running `pip install`
+slopguard pip install requests fastapi
+
+# Scan a specific file or export JSON for CI/CD
+slopguard check requirements.txt
 slopguard check . --format json
 
-# Offline mode (validate against built-in popular package list & syntax only)
-slopguard check . --offline
+# One-command setup for AI Agent PreToolUse Hook (+ optional Git pre-commit)
+slopguard init --git-hook
+
+# Test the Agent Hook interceptor directly
+slopguard hook --command "pip install reqeusts"
 ```
 
 ## Architecture

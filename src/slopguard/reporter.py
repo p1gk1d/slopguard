@@ -8,12 +8,12 @@ from collections import Counter
 from slopguard.models import RiskLevel, VerificationResult
 
 _BADGES = {
-    RiskLevel.CRITICAL: "[CRITICAL]",
-    RiskLevel.HIGH: "[HIGH]    ",
-    RiskLevel.MEDIUM: "[MEDIUM]  ",
-    RiskLevel.LOW: "[LOW]     ",
-    RiskLevel.UNKNOWN: "[UNKNOWN] ",
-    RiskLevel.SAFE: "[SAFE]    ",
+    RiskLevel.CRITICAL: "[X CRITICAL]",
+    RiskLevel.HIGH: "[! HIGH]    ",
+    RiskLevel.MEDIUM: "[! MEDIUM]  ",
+    RiskLevel.LOW: "[i LOW]     ",
+    RiskLevel.UNKNOWN: "[? UNKNOWN] ",
+    RiskLevel.SAFE: "[OK SAFE]   ",
 }
 
 _COLORS = {
@@ -43,25 +43,28 @@ def render_json(results: list[VerificationResult]) -> str:
 def render_text(results: list[VerificationResult], use_color: bool = True) -> str:
     """Render verification results as a concise human-readable terminal report."""
     if not results:
-        return "SlopGuard: No dependencies found in target."
+        return "SlopGuard: No dependencies found in target. Everything looks clean."
 
-    lines: list[str] = ["SlopGuard Dependency Verification Report", "=" * 42]
+    lines: list[str] = ["SlopGuard Dependency Verification Report", "=" * 44]
     for item in results:
         badge = _BADGES[item.risk_level]
         if use_color:
             badge = f"{_COLORS[item.risk_level]}{badge}{_RESET}"
         lines.append(f"{badge} {item.package} ({item.ecosystem})")
         for reason in item.reasons:
-            lines.append(f"           - {reason}")
+            lines.append(f"             - {reason}")
         if item.suggestions:
-            lines.append(f"           - Did you mean: {', '.join(item.suggestions)}?")
+            lines.append(
+                f"             - Did you mean: {', '.join(item.suggestions)}? "
+                f"(Try: pip install {item.suggestions[0]})"
+            )
         if item.locations:
             shown = ", ".join(item.locations[:3])
             extra = f" (+{len(item.locations) - 3} more)" if len(item.locations) > 3 else ""
-            lines.append(f"           - Found in: {shown}{extra}")
+            lines.append(f"             - Found in: {shown}{extra}")
 
     counts = Counter(r.risk_level for r in results)
-    lines.append("-" * 42)
+    lines.append("-" * 44)
     lines.append(
         f"Summary: {len(results)} checked | "
         f"{counts[RiskLevel.CRITICAL]} critical | "
